@@ -1,406 +1,694 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=0">
-    <meta name="description" content="谷歌学术导航网站，提供了丰富的学术资源，包括谷歌学术Google Scholar镜像站、Scihub、必应学术等，帮助科研人员进行学术研究，快速访问各类学术网站。" />
-    <meta name="language" content="zh-CN">
-    <link rel="shortcut icon" href="./image/scholar.png">
-    <title>快点学术-站在巨人的肩膀上-提供含谷歌学术等国内外学术资源的快捷搜索服务</title>
-    <link rel="stylesheet" href="./static/style.css">    
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="谷歌学术导航网站，提供了丰富的学术资源，包括谷歌学术Google Scholar镜像站、Scihub、必应学术、AIGC科研工具等，帮助科研人员进行学术研究，快速访问各类学术网站。" />
+  <meta name="language" content="zh-CN">
+  <link rel="shortcut icon" href="./image/scholar.png">
+  <title>快点学术-站在巨人的肩膀上-提供含谷歌学术等国内外学术资源的快捷搜索服务</title>
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入 Inter 字体 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: #ffffff;
+      color: #374151;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    /* 适配刘海屏 / 底部安全区域 */
+    .app-container {
+      padding-left: max(0.75rem, env(safe-area-inset-left));
+      padding-right: max(0.75rem, env(safe-area-inset-right));
+    }
+    @media (min-width: 640px) {
+      .app-container {
+        padding-left: max(1.5rem, env(safe-area-inset-left));
+        padding-right: max(1.5rem, env(safe-area-inset-right));
+      }
+    }
+    .safe-footer {
+      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    }
+    .safe-toast {
+      bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    }
+    /* 精细化滚动条与过渡效果 */
+    .card-hover {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .card-hover:hover {
+        border-color: #d1d5db;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        transform: translateY(-1px);
+      }
+    }
+    .card-hover:active {
+      transform: scale(0.98);
+    }
+    .item-hover {
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .item-hover:hover {
+        background-color: #f3f4f6;
+        color: #111827;
+      }
+    }
+    .item-hover:active {
+      background-color: #f3f4f6;
+      color: #111827;
+    }
+    /* 移动端站点名称允许显示两行，桌面端保持单行省略 */
+    .item-name {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    @media (min-width: 640px) {
+      .item-name {
+        display: block;
+        -webkit-line-clamp: unset;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+    }
+    /* 隐藏横向滚动条 */
+    .no-scrollbar {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    /* 匹配高亮样式 */
+    mark.search-highlight {
+      background-color: #fef08a;
+      color: #111827;
+      padding: 0 1px;
+      border-radius: 2px;
+    }
+    /* 搜索引擎标签样式 */
+    .engine-tab {
+      transition: all 0.15s ease;
+    }
+    .engine-tab:active {
+      background-color: #f3f4f6;
+    }
+    .engine-tab.active,
+    .engine-tab.active:hover,
+    .engine-tab.active:active {
+      background-color: #1f2937;
+      color: #ffffff;
+      font-weight: 500;
+    }
+  </style>
 </head>
-<body>
-<header>
-        <div class="logo"><img src="./image/scholar_logo_64dp_1x.png" alt="快点学术"></div>
-        <nav class="header-nav"><a href="https://scholar.google.com.hk/" class="link" target="_blank">前往谷歌学术</a></nav>
-</header>
-    <div class="search-container">
-        <!-- 谷歌学术 -->
-        <img class="logo" src="./image/scholar_logo_64dp_1x.png" alt="Google Scholar">
-        <!-- 表单部分 -->    
-        <form id="url-form">
-        <div class="search-bar">
-            <div class="dropdown">
-                <select id="nodeSelector" class="dropdown-select"></select>
-                <svg t="1736934113898" class="icon dropdown-arrow" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="4220" width="24" height="24"><path d="M722.773333 381.44a64 64 0 0 1 90.453334 90.453333l-252.970667 253.013334a68.266667 68.266667 0 0 1-96.512 0l-253.013333-253.013334a64 64 0 0 1 90.538666-90.453333L512 592.128l210.773333-210.773333z" fill="#111111" p-id="4221"></path></svg>
+<body class="min-h-screen bg-white text-[#374151] antialiased">
+
+  <!-- 主容器：最大宽度约 1024px 居中显示 -->
+  <div class="app-container mx-auto w-full max-w-[1024px]">
+
+    <!-- 1. 顶部导航栏 -->
+    <header class="flex items-center justify-between gap-3 sm:gap-6 py-3 sm:py-3.5 text-xs text-[#6b7280] border-b border-transparent">
+      <!-- 左侧 Logo -->
+      <a href="#" onclick="resetSearch(); return false;" class="flex items-center shrink-0" title="Quick Scholar 学术科研导航">
+        <img src="image/scholar_logo_64dp_1x.png" alt="Quick Scholar" class="h-7 sm:h-8 w-auto">
+      </a>
+      <!-- 右侧导航链接 -->
+      <nav class="flex items-center gap-4 sm:gap-6 shrink-0">
+        <a href="https://google.cn/chrome" class="flex items-center gap-1.5 hover:text-[#111827] active:text-[#111827] transition-colors whitespace-nowrap py-1">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+            <polyline points="8 17 12 21 16 17"></polyline>
+            <line x1="12" y1="12" x2="12" y2="21"></line>
+          </svg>
+          <span>浏览器下载</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- 2. 多引擎搜索框 -->
+    <div class="mt-2 mb-3 sm:mb-4">
+      <!-- 搜索引擎切换标签 -->
+      <div id="engineTabs" class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 mb-2 sm:mb-3 sm:overflow-x-auto no-scrollbar pb-0.5">
+        <button type="button" data-engine="local" class="engine-tab active px-2.5 py-2 sm:py-1 text-xs rounded-md text-[#4b5563] hover:bg-[#f3f4f6] whitespace-nowrap min-h-[36px] sm:min-h-0">
+          站内筛选
+        </button>
+        <button type="button" data-engine="google" class="engine-tab px-2.5 py-2 sm:py-1 text-xs rounded-md text-[#4b5563] hover:bg-[#f3f4f6] whitespace-nowrap min-h-[36px] sm:min-h-0">
+          谷歌学术
+        </button>
+        <button type="button" data-engine="google1" class="engine-tab px-2.5 py-2 sm:py-1 text-xs rounded-md text-[#4b5563] hover:bg-[#f3f4f6] whitespace-nowrap min-h-[36px] sm:min-h-0">
+          谷歌学术1
+        </button>
+        <button type="button" data-engine="google2" class="engine-tab px-2.5 py-2 sm:py-1 text-xs rounded-md text-[#4b5563] hover:bg-[#f3f4f6] whitespace-nowrap min-h-[36px] sm:min-h-0">
+          谷歌学术2
+        </button>
+        <button type="button" data-engine="google3" class="engine-tab px-2.5 py-2 sm:py-1 text-xs rounded-md text-[#4b5563] hover:bg-[#f3f4f6] whitespace-nowrap min-h-[36px] sm:min-h-0">
+          谷歌学术3
+        </button>
+        <button type="button" data-engine="baidu" class="engine-tab px-2.5 py-2 sm:py-1 text-xs rounded-md text-[#4b5563] hover:bg-[#f3f4f6] whitespace-nowrap min-h-[36px] sm:min-h-0">
+          百度学术
+        </button>
+        <button type="button" data-engine="bing" class="engine-tab px-2.5 py-2 sm:py-1 text-xs rounded-md text-[#4b5563] hover:bg-[#f3f4f6] whitespace-nowrap min-h-[36px] sm:min-h-0">
+          必应学术
+        </button>
+        <button type="button" data-engine="cnki" class="engine-tab px-2.5 py-2 sm:py-1 text-xs rounded-md text-[#4b5563] hover:bg-[#f3f4f6] whitespace-nowrap min-h-[36px] sm:min-h-0">
+          知网
+        </button>
+      </div>
+
+      <!-- 搜索输入表单 -->
+      <form id="searchForm" class="relative flex items-center">
+        <input
+          id="searchInput"
+          type="text"
+          inputmode="search"
+          enterkeyhint="search"
+          autocapitalize="off"
+          spellcheck="false"
+          autocomplete="off"
+          aria-label="搜索关键词"
+          placeholder="输入网站名称 域名 实时搜索..."
+          class="w-full h-11 sm:h-10 pl-3.5 pr-20 text-base sm:text-sm text-[#374151] placeholder-[#9ca3af] bg-white border border-[#e5e7eb] rounded-md focus:outline-none focus:border-[#9ca3af] focus:ring-2 focus:ring-[#f3f4f6] transition-all"
+        >
+        <!-- 清空按钮（有输入时显示） -->
+        <button
+          id="clearSearchBtn"
+          type="button"
+          title="清空搜索"
+          aria-label="清空搜索"
+          class="hidden absolute right-10 top-1/2 -translate-y-1/2 p-2.5 sm:p-2 w-9 h-9 sm:w-8 sm:h-8 text-[#9ca3af] hover:text-[#374151] rounded"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+        <!-- 搜索提交按钮 -->
+        <button
+          id="searchSubmitBtn"
+          type="submit"
+          title="执行搜索"
+          aria-label="执行搜索"
+          class="absolute right-0.5 top-1/2 -translate-y-1/2 p-2.5 sm:p-2 w-9 h-9 sm:w-8 sm:h-8 text-[#6b7280] hover:text-[#111827] hover:bg-[#f3f4f6] rounded transition-colors"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+      </form>
+    </div>
+
+    <!-- 无搜索结果提示 -->
+    <div id="noResults" class="hidden my-8 sm:my-10 py-10 sm:py-12 px-4 text-center border border-dashed border-[#e5e7eb] rounded-lg bg-[#f9fafb]">
+      <svg class="w-10 h-10 mx-auto text-[#9ca3af] mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <p class="text-sm font-medium text-[#374151]">未找到匹配的站点</p>
+      <p class="text-xs text-[#6b7280] mt-1">请尝试其他网站名称、简称或域名关键词</p>
+      <button onclick="resetSearch()" class="mt-4 px-4 py-2.5 sm:py-1.5 text-xs font-medium text-[#374151] bg-white border border-[#e5e7eb] rounded hover:bg-[#f3f4f6] active:bg-[#f3f4f6] transition-colors min-h-[40px] sm:min-h-0">
+        清空搜索并显示全部
+      </button>
+    </div>
+
+    <!-- 3. 推荐站点区块 -->
+    <section id="featuredSection" class="mb-3 sm:mb-4 p-3.5 sm:p-5 border border-[#e5e7eb] rounded-lg bg-white">
+      <h2 class="text-[13px] font-semibold text-[#1f2937] mb-2.5 sm:mb-3.5">推荐站点</h2>
+      <div id="featuredGrid" class="grid grid-cols-3 md:grid-cols-6 gap-2 sm:gap-3">
+        <!-- 由 JS 动态渲染 -->
+      </div>
+    </section>
+
+    <!-- 4. 双列分类卡片网格 -->
+    <main id="categoriesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 items-stretch">
+      <!-- 由 JS 动态渲染 -->
+    </main>
+
+    <!-- 5. 页脚 -->
+    <footer class="pt-6 sm:pt-8 safe-footer text-center">
+      <a href="#" target="_blank" rel="noopener noreferrer" class="text-xs text-[#2563eb] underline hover:text-[#1d4ed8] transition-colors" style="color: #111827;">
+        快点学术
+      </a>
+    </footer>
+
+  </div>
+
+  <!-- 轻量级提示框 (替代 alert) -->
+  <div id="toast" class="safe-toast fixed left-1/2 -translate-x-1/2 max-w-[calc(100vw-2rem)] px-4 py-2 bg-[#1f2937] text-white text-xs text-center rounded-md shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+    提示信息
+  </div>
+
+  <script>
+    // ==========================================
+    // 搜索引擎配置
+    // ==========================================
+    const searchEngines = {
+      local: {
+        name: '站内筛选',
+        placeholder: '输入网站名称 域名 实时搜索...',
+        url: null
+      },
+      google: {
+        name: '谷歌学术',
+        placeholder: '在 Google学术 中搜索...',
+        url: 'https://scholar.google.com/scholar?hl=zh-CN&q='
+      },
+      google1: {
+        name: '谷歌学术1',
+        placeholder: '在 谷歌学术1 (镜像) 中搜索...',
+        url: 'https://sc.panda985.com/scholar?q='
+      },
+      google2: {
+        name: '谷歌学术2',
+        placeholder: '在 谷歌学术2 (镜像) 中搜索...',
+        url: 'https://www.googlescholar.pro/search_results.php?q='
+      },
+      google3: {
+        name: '谷歌学术3',
+        placeholder: '在 谷歌学术3 (镜像) 中搜索...',
+        url: 'https://xs.gupiaoq.com/scholar?q='
+      },
+      baidu: {
+        name: '百度学术',
+        placeholder: '在 百度学术 中搜索...',
+        url: 'https://xueshu.baidu.com/s?wd='
+      },
+      bing: {
+        name: '必应学术',
+        placeholder: '在 必应学术 中搜索...',
+        url: 'https://cn.bing.com/academic/search?q='
+      },
+      cnki: {
+        name: '知网',
+        placeholder: '在 知网学术 (CNKI) 中搜索文献...',
+        url: 'https://scholar.cnki.net/homeSearch?sw-input='
+      }
+    };
+    let currentEngine = 'local';
+
+    // ==========================================
+    // 图标生成器 (内联 SVG & 精致品牌徽章)
+    // ==========================================
+    const brandIcons = {
+      google: `<svg viewBox="0 0 24 24" class="w-full h-full"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>`,
+      gmail: `<svg viewBox="0 0 24 24" class="w-full h-full"><path fill="#4285F4" d="M22 6v12a2 2 0 0 1-2 2h-2V9.5L12 14 6 9.5V20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h.5L12 9.8 19.5 4H20a2 2 0 0 1 2 2z"/><path fill="#EA4335" d="M22 6v2l-10 7.5L2 8V6a2 2 0 0 1 2-2h.5L12 9.8 19.5 4H20a2 2 0 0 1 2 2z"/><path fill="#34A853" d="M18 9.5V20h2a2 2 0 0 0 2-2V8l-4 1.5z"/><path fill="#FBBC05" d="M2 8v10a2 2 0 0 0 2 2h2V9.5L2 8z"/></svg>`,
+      translate: `<svg viewBox="0 0 24 24" class="w-full h-full"><rect x="2" y="2" width="13" height="13" rx="2" fill="#4285F4"/><rect x="9" y="9" width="13" height="13" rx="2" fill="#E5E7EB" stroke="#FFFFFF" stroke-width="1"/><text x="8.5" y="11.5" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="bold" font-family="Arial, sans-serif">G</text><text x="15.5" y="18.5" text-anchor="middle" fill="#6B7280" font-size="7.5" font-weight="bold" font-family="sans-serif">文</text></svg>`,
+      scholar: `<svg viewBox="0 0 24 24" class="w-full h-full"><path fill="#4285F4" d="M12 2L1 8.5l11 6.5 9-5.3V17h2V8.5L12 2z"/><path fill="#7BAAF7" d="M5 13.5v4.2c0 1.8 3.1 3.3 7 3.3s7-1.5 7-3.3v-4.2L12 17.5l-7-4z"/></svg>`,
+      github: `<svg viewBox="0 0 24 24" class="w-full h-full" fill="#181717"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>`,
+      wikipedia: `<svg viewBox="0 0 24 24" class="w-full h-full"><text x="12" y="18.5" text-anchor="middle" fill="#111827" font-family="Georgia, 'Times New Roman', serif" font-size="20" font-weight="500">W</text></svg>`,
+      youtube: `<svg viewBox="0 0 24 24" class="w-full h-full"><path fill="#FF0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"/><path fill="#FFFFFF" d="M9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`,
+      python: `<svg viewBox="0 0 24 24" class="w-full h-full"><path fill="#3776AB" d="M11.9 2C6.8 2 7.1 4.2 7.1 4.2v2.3h4.9v.7H5.1S2 6.8 2 11.9s2.7 4.9 2.7 4.9h1.6v-2.4s-.1-2.7 2.6-2.7h4.6s2.5 0 2.5-2.4V4.5S16.4 2 11.9 2zm-2.5 1.5a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8z"/><path fill="#FFD43B" d="M12.1 22c5.1 0 4.8-2.2 4.8-2.2v-2.3H12v-.7h6.9s3.1.4 3.1-4.7-2.7-4.9-2.7-4.9h-1.6v2.4s.1 2.7-2.6 2.7h-4.6s-2.5 0-2.5 2.4v4.8S7.6 22 12.1 22zm2.5-1.5a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8z"/></svg>`,
+      huggingface: `<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="12" cy="12" r="10" fill="#FFD21E"/><circle cx="8.5" cy="10" r="1.3" fill="#1F2937"/><circle cx="15.5" cy="10" r="1.3" fill="#1F2937"/><path d="M8 14c1.2 1.8 6.8 1.8 8 0" stroke="#1F2937" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`,
+      docker: `<svg viewBox="0 0 24 24" class="w-full h-full"><path fill="#2496ED" d="M13 4h2.5v2.5H13V4zm-3 0h2.5v2.5H10V4zm0 3h2.5v2.5H10V7zm-3 0h2.5v2.5H7V7zm-3 0h2.5v2.5H4V7zm9 0h2.5v2.5H13V7zm3 0h2.5v2.5H16V7zM1.5 11.5c0 4.4 3.6 7.5 8.5 7.5 6.5 0 10.5-3.8 11.5-8.5 1-.2 1.8-.8 2-1.7-1-.4-2.1-.3-2.9.2-.3-1.1-1-1.9-1.9-2.4-.5 1-.5 2.2 0 3.2-1 .5-2.4.7-3.8.7H1.5z"/></svg>`,
+      stackoverflow: `<svg viewBox="0 0 24 24" class="w-full h-full"><path fill="#BCBBBB" d="M17 20v-5h2v7H3v-7h2v5h12z"/><path fill="#F48024" d="M7.2 14.3l8.6 1.8.4-1.9-8.6-1.8-.4 1.9zm1.1-4l8 3.7.8-1.8-8-3.7-.8 1.8zm2.2-3.8l6.8 5.6 1.2-1.5-6.8-5.6-1.2 1.5zM14.7 3L13 4.2l5.2 7 1.7-1.2L14.7 3zM7 18h8.5v-2H7v2z"/></svg>`,
+      patents: `<svg viewBox="0 0 24 24" class="w-full h-full"><text x="12" y="16" text-anchor="middle" fill="#4285F4" font-size="10" font-weight="bold" font-family="Arial, sans-serif">Google</text></svg>`,
+      nvidia: `<svg viewBox="0 0 24 24" class="w-full h-full"><path fill="#76B900" d="M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9zm0 14a5 5 0 1 1 5-5 5 5 0 0 1-5 5z"/><circle cx="12" cy="12" r="2.2" fill="#76B900"/></svg>`,
+      coursera: `<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="12" cy="12" r="10" fill="#0056D2"/><text x="12" y="16.5" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold" font-family="Arial, sans-serif">C</text></svg>`,
+      auth0: `<svg viewBox="0 0 24 24" class="w-full h-full"><path fill="#111827" d="M12 2L4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3zm0 12.5l-2.8 1.5.6-3.1-2.3-2.2 3.1-.4L12 7.5l1.4 2.8 3.1.4-2.3 2.2.6 3.1L12 14.5z"/></svg>`,
+      zenodo: `<svg viewBox="0 0 24 24" class="w-full h-full"><rect width="24" height="24" rx="4" fill="#EFF6FF"/><text x="12" y="16" text-anchor="middle" fill="#024D7F" font-size="11" font-weight="bold" font-family="Arial, sans-serif">ze</text></svg>`
+    };
+
+    // 生成精致的彩色首字母/缩写徽章
+    function makeBadge(text, bg, color = '#ffffff', fontSize = '9px') {
+      return `<span class="inline-flex items-center justify-center w-4 h-4 rounded-[3px] font-bold leading-none shrink-0" style="background:${bg};color:${color};font-size:${fontSize};">${text}</span>`;
+    }
+
+    function renderIcon(item, sizeClass = 'w-4 h-4') {
+      if (item.icon && brandIcons[item.icon]) {
+        return `<span class="inline-flex items-center justify-center ${sizeClass} shrink-0">${brandIcons[item.icon]}</span>`;
+      }
+      return makeBadge(item.badge || item.name.slice(0, 1).toUpperCase(), item.bg || '#e5e7eb', item.fg || '#374151', item.fs || '9px');
+    }
+
+    // ==========================================
+    // 数据定义：推荐站点 & 分类卡片
+    // ==========================================
+    const featuredSites = [
+      { name: 'Google', url: 'https://www.google.com', domain: 'google.com', icon: 'google' },
+      { name: 'Gmail', url: 'https://mail.google.com', domain: 'mail.google.com', icon: 'gmail' },
+      { name: 'Translate', url: 'https://translate.google.com', domain: 'translate.google.com', icon: 'translate' },
+      { name: 'Scholar', url: 'https://scholar.google.com', domain: 'scholar.google.com', icon: 'scholar' },
+      { name: 'GitHub', url: 'https://github.com', domain: 'github.com', icon: 'github' },
+      { name: 'Wikipedia', url: 'https://www.wikipedia.org', domain: 'wikipedia.org', icon: 'wikipedia' }
+    ];
+
+    const categories = [
+      // 新增：国内学术网站（占满双列宽）
+      {
+        title: '国内学术网站',
+        fullWidth: true,
+        items: [
+          { name: '中国知网 (CNKI)', subtitle: '中文核心文献库', url: 'https://www.cnki.net', domain: 'cnki.net', badge: '知', bg: '#0056b3', fg: '#ffffff', fs: '9px' },
+          { name: '万方数据', subtitle: '学术期刊与学位论文', url: 'https://www.wanfangdata.com.cn', domain: 'wanfangdata.com.cn', badge: '万', bg: '#007acc', fg: '#ffffff', fs: '9px' },
+          { name: '维普网', subtitle: '中文科技期刊数据库', url: 'https://www.cqvip.com', domain: 'cqvip.com', badge: '维', bg: '#e60012', fg: '#ffffff', fs: '9px' },
+          { name: 'PubScholar', subtitle: '国家公益性学术资源服务平台', url: 'https://pubscholar.cn', domain: 'pubscholar.cn', badge: 'P', bg: '#2932e1', fg: '#ffffff', fs: '9px' },
+          { name: '国家哲学社会科学文献中心', subtitle: '免费社科文献', url: 'https://www.ncpssd.cn', domain: 'ncpssd.cn', badge: '社', bg: '#b91c1c', fg: '#ffffff', fs: '9px' },
+          { name: '中国科学院机构知识库', subtitle: '中科院学术成果', url: 'http://www.irgrid.ac.cn', domain: 'irgrid.ac.cn', badge: '科', bg: '#1e3a8a', fg: '#ffffff', fs: '9px' },
+          { name: 'NSTL 国家科技图书文献中心', subtitle: '科技文献服务', url: 'https://www.nstl.gov.cn', domain: 'nstl.gov.cn', badge: 'NS', bg: '#0f766e', fg: '#ffffff', fs: '7px' },
+          { name: '中国科技论文在线', subtitle: '教育部预印本平台', url: 'http://www.paper.edu.cn', domain: 'paper.edu.cn', badge: '论', bg: '#4f46e5', fg: '#ffffff', fs: '9px' }
+        ]
+      },
+      // AIGC 学术常用（占满双列宽）
+      {
+        title: 'AIGC',
+        fullWidth: true,
+        items: [
+          { name: 'ChatGPT', subtitle: '通用对话与写作', url: 'https://chatgpt.com', domain: 'chatgpt.com', badge: 'G', bg: '#10a37f', fg: '#ffffff' },
+          { name: 'Claude', subtitle: '长文本与代码', url: 'https://claude.ai', domain: 'claude.ai', badge: 'C', bg: '#d97757', fg: '#ffffff' },
+          { name: 'Gemini', subtitle: '多模态与研究', url: 'https://gemini.google.com', domain: 'gemini.google.com', badge: 'G', bg: '#4285f4', fg: '#ffffff' },
+          { name: 'Perplexity', subtitle: 'AI 联网检索', url: 'https://www.perplexity.ai', domain: 'perplexity.ai', badge: 'P', bg: '#1f2937', fg: '#ffffff' },
+          { name: 'DeepSeek', subtitle: '深度推理模型', url: 'https://chat.deepseek.com', domain: 'chat.deepseek.com', badge: 'DS', bg: '#4d6bfe', fg: '#ffffff', fs: '7px' },
+          { name: 'Kimi', subtitle: '长文档阅读', url: 'https://kimi.moonshot.cn', domain: 'kimi.moonshot.cn', badge: 'K', bg: '#111827', fg: '#ffffff' },
+          { name: 'Elicit', subtitle: '文献综述助手', url: 'https://elicit.com', domain: 'elicit.com', badge: 'E', bg: '#059669', fg: '#ffffff' },
+          { name: 'Consensus', subtitle: '论文共识检索', url: 'https://consensus.app', domain: 'consensus.app', badge: 'CS', bg: '#0284c7', fg: '#ffffff', fs: '7px' },
+          { name: 'Connected Papers', subtitle: '引文关系图谱', url: 'https://www.connectedpapers.com', domain: 'connectedpapers.com', badge: 'CP', bg: '#4f46e5', fg: '#ffffff', fs: '7px' },
+          { name: 'Scite', subtitle: '智能引文核查', url: 'https://scite.ai', domain: 'scite.ai', badge: 'sc', bg: '#0f172a', fg: '#38bdf8', fs: '8px' },
+          { name: 'Semantic Scholar', subtitle: 'AI 学术搜索', url: 'https://www.semanticscholar.org', domain: 'semanticscholar.org', badge: 'SS', bg: '#1857b6', fg: '#ffffff', fs: '7px' },
+          { name: 'Grammarly', subtitle: '英文润色校对', url: 'https://www.grammarly.com', domain: 'grammarly.com', badge: 'G', bg: '#15c39a', fg: '#ffffff' }
+        ]
+      },
+      // 第一行
+      {
+        title: 'Google',
+        items: [
+          { name: 'Google', url: 'https://www.google.com', domain: 'google.com', icon: 'google' },
+          { name: 'Scholar', url: 'https://scholar.google.com', domain: 'scholar.google.com', icon: 'scholar' },
+          { name: 'Translate', url: 'https://translate.google.com', domain: 'translate.google.com', icon: 'translate' },
+          { name: 'Patents', url: 'https://patents.google.com', domain: 'patents.google.com', icon: 'patents' },
+          { name: 'Gmail', url: 'https://mail.google.com', domain: 'mail.google.com', icon: 'gmail' },
+          { name: 'Learning', url: 'https://grow.google', domain: 'grow.google', icon: 'google' }
+        ]
+      },
+      {
+        title: '行业学会 & 学术会议',
+        items: [
+          { name: '国际统计学会 (IMS)', url: 'https://imstat.org', domain: 'imstat.org', badge: 'ims', bg: '#fef2f2', fg: '#b91c1c', fs: '7px' },
+          { name: '欧洲肾科学会 (ERA)', url: 'https://www.era-online.org', domain: 'era-online.org', badge: 'E', bg: '#ecfdf5', fg: '#047857' },
+          { name: '剑桥大学出版社 (Cambridge University Press)', url: 'https://www.cambridge.org', domain: 'cambridge.org', badge: 'C', bg: '#b91c1c', fg: '#ffffff' },
+          { name: '国际学习表征会议 (ICLR)', url: 'https://iclr.cc', domain: 'iclr.cc', badge: 'IR', bg: '#f0fdf4', fg: '#15803d', fs: '8px' },
+          { name: '国际机器学习会议 (ICML)', url: 'https://icml.cc', domain: 'icml.cc', badge: 'ML', bg: '#1e293b', fg: '#ffffff', fs: '7px' },
+          { name: '神经信息处理系统 (NeurIPS)', url: 'https://neurips.cc', domain: 'neurips.cc', badge: 'N', bg: '#4c1d95', fg: '#ffffff' }
+        ]
+      },
+      // 第二行
+      {
+        title: 'Wiki',
+        items: [
+          { name: 'Wikipedia', url: 'https://www.wikipedia.org', domain: 'wikipedia.org', icon: 'wikipedia' }
+        ]
+      },
+      {
+        title: '资源列表',
+        items: [
+          { name: 'YouTube', subtitle: '资源列表', url: 'https://www.youtube.com/results?search_query=scholar+%E5%AD%A6%E6%9C%AF', domain: 'youtube.com', icon: 'youtube' }
+        ]
+      },
+      // 第三行
+      {
+        title: '科研工具',
+        items: [
+          { name: 'GitHub', url: 'https://github.com', domain: 'github.com', icon: 'github' },
+          { name: 'Python', url: 'https://www.python.org', domain: 'python.org', icon: 'python' },
+          { name: 'Hugging Face', url: 'https://huggingface.co', domain: 'huggingface.co', icon: 'huggingface' },
+          { name: 'XDA Forums', url: 'https://xdaforums.com', domain: 'xdaforums.com', badge: 'X', bg: '#f59e0b', fg: '#ffffff' },
+          { name: 'Docker Hub', url: 'https://hub.docker.com', domain: 'hub.docker.com', icon: 'docker' },
+          { name: 'Windsurf', url: 'https://codeium.com/windsurf', domain: 'codeium.com', badge: 'W', bg: '#0f172a', fg: '#ffffff' },
+          { name: 'NVIDIA Omniverse', url: 'https://www.nvidia.com/omniverse', domain: 'nvidia.com', icon: 'nvidia' },
+          { name: 'TeX Stack Exchange', url: 'https://tex.stackexchange.com', domain: 'tex.stackexchange.com', badge: 'T', bg: '#fee2e2', fg: '#991b1b' },
+          { name: 'Stack Overflow', url: 'https://stackoverflow.com', domain: 'stackoverflow.com', icon: 'stackoverflow' },
+          { name: 'NeoAxis', url: 'https://www.neoaxis.com', domain: 'neoaxis.com', badge: 'N', bg: '#e0f2fe', fg: '#0369a1' },
+          { name: 'TryHackMe', url: 'https://tryhackme.com', domain: 'tryhackme.com', badge: 'T', bg: '#dc2626', fg: '#ffffff' },
+          { name: 'Coursera', url: 'https://www.coursera.org', domain: 'coursera.org', icon: 'coursera' },
+          { name: 'FinalScout', url: 'https://finalscout.com', domain: 'finalscout.com', badge: 'F', bg: '#7c3aed', fg: '#ffffff' },
+          { name: 'Kendo Email App', url: 'https://kendoemailapp.com', domain: 'kendoemailapp.com', badge: 'K', bg: '#ea580c', fg: '#ffffff' },
+          { name: 'Auth0', url: 'https://auth0.com', domain: 'auth0.com', icon: 'auth0' },
+          { name: 'Zenodo', url: 'https://zenodo.org', domain: 'zenodo.org', icon: 'zenodo' },
+          { name: 'medRxiv', url: 'https://www.medrxiv.org', domain: 'medrxiv.org', badge: 'mR', bg: '#f1f5f9', fg: '#0f172a', fs: '8px' },
+          { name: 'Sci-Hub', url: 'https://sci-hub.st/', domain: 'sci-hub.st', badge: 'Sci', bg: '#c9211e', fg: 'white', fs: '8px' }
+        ]
+      },
+      {
+        title: '科研数据库',
+        items: [
+          { name: 'LMFDB', url: 'https://www.lmfdb.org', domain: 'lmfdb.org', badge: 'LM', bg: '#e2e8f0', fg: '#334155', fs: '7px' },
+          { name: 'GDC 癌症数据门户', url: 'https://portal.gdc.cancer.gov', domain: 'gdc.cancer.gov', badge: 'G', bg: '#dc2626', fg: '#ffffff' },
+          { name: 'ICGC ARGO', url: 'https://www.icgc-argo.org', domain: 'icgc-argo.org', badge: 'IC', bg: '#0284c7', fg: '#ffffff', fs: '7px' },
+          { name: 'cBioPortal', url: 'https://www.cbioportal.org', domain: 'cbioportal.org', badge: 'cB', bg: '#0ea5e9', fg: '#ffffff', fs: '7px' },
+          { name: 'RCSB PDB', url: 'https://www.rcsb.org', domain: 'rcsb.org', badge: 'P', bg: '#dbeafe', fg: '#1d4ed8' },
+          { name: 'DrugBank', url: 'https://go.drugbank.com', domain: 'drugbank.com', badge: 'D', bg: '#db2777', fg: '#ffffff' },
+          { name: 'HMDB', url: 'https://hmdb.ca', domain: 'hmdb.ca', badge: 'H', bg: '#fef3c7', fg: '#b45309' },
+          { name: 'NOAA PSL', url: 'https://psl.noaa.gov', domain: 'psl.noaa.gov', badge: 'NO', bg: '#1d4ed8', fg: '#ffffff', fs: '7px' },
+          { name: 'GOA-ON', url: 'http://www.goa-on.org', domain: 'goa-on.org', badge: 'G', bg: '#06b6d4', fg: '#ffffff' },
+          { name: 'TOMCCAP (ACM)', url: 'https://dl.acm.org/journal/tomm', domain: 'dl.acm.org', badge: 'AC', bg: '#1f2937', fg: '#ffffff', fs: '7px' },
+          { name: '美国国会图书馆', url: 'https://www.loc.gov', domain: 'loc.gov', badge: 'LC', bg: '#b91c1c', fg: '#ffffff', fs: '7px' },
+          { name: 'Innovation Space', url: 'https://www.ansys.com', domain: 'ansys.com', badge: 'IS', bg: '#d97706', fg: '#ffffff', fs: '7px' },
+          { name: 'DAFoam', url: 'https://dafoam.github.io', domain: 'dafoam.github.io', badge: 'DF', bg: '#e0f2fe', fg: '#0284c7', fs: '7px' },
+          { name: 'ACCJC', url: 'https://accjc.org', domain: 'accjc.org', badge: 'A', bg: '#1e3a8a', fg: '#ffffff' },
+          { name: 'Tropicos', url: 'https://www.tropicos.org', domain: 'tropicos.org', badge: 'T', bg: '#15803d', fg: '#ffffff' },
+          { name: 'UniProt', url: 'https://www.uniprot.org', domain: 'uniprot.org', badge: 'UP', bg: '#0369a1', fg: '#ffffff', fs: '7px' },
+          { name: 'Bloomsbury Collections', url: 'https://www.bloomsburycollections.com', domain: 'bloomsburycollections.com', badge: 'B', bg: '#475569', fg: '#ffffff' }
+        ]
+      },
+      // 第四行
+      {
+        title: '高等院校 & 科研机构',
+        items: [
+          { name: '斯坦福大学', url: 'https://www.stanford.edu', domain: 'stanford.edu', badge: 'S', bg: '#8C1515', fg: '#ffffff' },
+          { name: '伦敦大学学院 (UCL)', url: 'https://www.ucl.ac.uk', domain: 'ucl.ac.uk', badge: 'U', bg: '#500778', fg: '#ffffff' },
+          { name: '新南威尔士大学 (UNSW)', url: 'https://www.unsw.edu.au', domain: 'unsw.edu.au', badge: 'UN', bg: '#FFE600', fg: '#111827', fs: '7px' },
+          { name: '多伦多大学', url: 'https://www.utoronto.ca', domain: 'utoronto.ca', badge: 'T', bg: '#002A5C', fg: '#ffffff' },
+          { name: '慕尼黑工业大学 (TUM)', url: 'https://www.tum.de', domain: 'tum.de', badge: 'TU', bg: '#3070B3', fg: '#ffffff', fs: '7px' },
+          { name: '约翰斯·霍普金斯大学', url: 'https://www.jhu.edu', domain: 'jhu.edu', badge: 'JH', bg: '#002D72', fg: '#ffffff', fs: '7px' },
+          { name: '香港中文大学 (CUHK)', url: 'https://www.cuhk.edu.hk', domain: 'cuhk.edu.hk', badge: 'CU', bg: '#750F6D', fg: '#F59E0B', fs: '7px' },
+          { name: '昆士兰大学 (UQ)', url: 'https://www.uq.edu.au', domain: 'uq.edu.au', badge: 'UQ', bg: '#51247A', fg: '#ffffff', fs: '7px' },
+          { name: '加州大学洛杉矶分校 (UCLA)', url: 'https://www.ucla.edu', domain: 'ucla.edu', badge: 'LA', bg: '#2774AE', fg: '#FFD100', fs: '7px' },
+          { name: '韩国科学技术院 (KAIST)', url: 'https://www.kaist.ac.kr', domain: 'kaist.ac.kr', badge: 'K', bg: '#004191', fg: '#ffffff' },
+          { name: '卡内基梅隆大学 (CMU)', url: 'https://www.cmu.edu', domain: 'cmu.edu', badge: 'C', bg: '#C41230', fg: '#ffffff' },
+          { name: '德克萨斯大学奥斯汀分校', url: 'https://www.utexas.edu', domain: 'utexas.edu', badge: 'UT', bg: '#BF5700', fg: '#ffffff', fs: '7px' },
+          { name: '高丽大学', url: 'https://www.korea.ac.kr', domain: 'korea.ac.kr', badge: 'KU', bg: '#862633', fg: '#ffffff', fs: '7px' },
+          { name: '伊利诺伊大学厄巴纳-香槟分校', url: 'https://illinois.edu', domain: 'illinois.edu', badge: 'I', bg: '#E84A27', fg: '#ffffff' },
+          { name: '华盛顿大学', url: 'https://www.washington.edu', domain: 'washington.edu', badge: 'W', bg: '#4B2E83', fg: '#ffffff' },
+          { name: '伯明翰大学', url: 'https://www.birmingham.ac.uk', domain: 'birmingham.ac.uk', badge: 'B', bg: '#7A1C1C', fg: '#ffffff' },
+          { name: '邦德大学', url: 'https://bond.edu.au', domain: 'bond.edu.au', badge: 'BU', bg: '#003057', fg: '#D4AF37', fs: '7px' },
+          { name: '名古屋工业大学', url: 'https://www.nitech.ac.jp', domain: 'nitech.ac.jp', badge: 'N', bg: '#1E40AF', fg: '#ffffff' },
+          { name: '纽约大学 (NYU)', url: 'https://www.nyu.edu', domain: 'nyu.edu', badge: 'NY', bg: '#57068C', fg: '#ffffff', fs: '7px' },
+          { name: '华威大学', url: 'https://warwick.ac.uk', domain: 'warwick.ac.uk', badge: 'W', bg: '#3F1D64', fg: '#ffffff' },
+          { name: '哥伦比亚大学', url: 'https://www.columbia.edu', domain: 'columbia.edu', badge: 'C', bg: '#1D4F91', fg: '#ffffff' },
+          { name: '曼彻斯特大学', url: 'https://www.manchester.ac.uk', domain: 'manchester.ac.uk', badge: 'M', bg: '#660099', fg: '#ffffff' },
+          { name: '澳大利亚国立大学 (ANU)', url: 'https://www.anu.edu.au', domain: 'anu.edu.au', badge: 'AN', bg: '#B48E41', fg: '#ffffff', fs: '7px' },
+          { name: '科罗拉多大学 (CU)', url: 'https://www.colorado.edu', domain: 'colorado.edu', badge: 'CU', bg: '#111827', fg: '#CFB87C', fs: '7px' },
+          { name: '桑格研究所', url: 'https://www.sanger.ac.uk', domain: 'sanger.ac.uk', badge: 'S', bg: '#0284C7', fg: '#ffffff' },
+          { name: '乔治布朗学院', url: 'https://www.georgebrown.ca', domain: 'georgebrown.ca', badge: 'GB', bg: '#005596', fg: '#ffffff', fs: '7px' },
+          { name: '都柏林大学 (UCD)', url: 'https://www.ucd.ie', domain: 'ucd.ie', badge: 'UC', bg: '#0072CE', fg: '#FCD116', fs: '7px' },
+          { name: 'WSCUC', url: 'https://www.wscuc.org', domain: 'wscuc.org', badge: 'WS', bg: '#1E293B', fg: '#ffffff', fs: '7px' }
+        ]
+      },
+      {
+        title: '学术文献 & 期刊',
+        items: [
+          { name: 'MathSciNet', url: 'https://mathscinet.ams.org', domain: 'mathscinet.ams.org', badge: 'M', bg: '#eff6ff', fg: '#1d4ed8' },
+          { name: 'Statista', url: 'https://www.statista.com', domain: 'statista.com', badge: 'S', bg: '#0f172a', fg: '#ffffff' },
+          { name: 'JSTOR', url: 'https://www.jstor.org', domain: 'jstor.org', badge: 'J', bg: '#991b1b', fg: '#ffffff' },
+          { name: 'ScienceDirect', url: 'https://www.sciencedirect.com', domain: 'sciencedirect.com', badge: 'E', bg: '#ea580c', fg: '#ffffff' },
+          { name: 'NCBI', url: 'https://www.ncbi.nlm.nih.gov', domain: 'ncbi.nlm.nih.gov', badge: 'N', bg: '#1e3a8a', fg: '#ffffff' },
+          { name: 'Sage Journals', url: 'https://journals.sagepub.com', domain: 'journals.sagepub.com', badge: 'S', bg: '#005587', fg: '#ffffff' },
+          { name: 'Research Square', url: 'https://www.researchsquare.com', domain: 'researchsquare.com', badge: 'R', bg: '#0ea5e9', fg: '#ffffff' },
+          { name: 'Project Euclid', url: 'https://projecteuclid.org', domain: 'projecteuclid.org', badge: 'PE', bg: '#84cc16', fg: '#ffffff', fs: '7px' },
+          { name: 'Oxford Academic', url: 'https://academic.oup.com', domain: 'academic.oup.com', badge: 'O', bg: '#002147', fg: '#ffffff' },
+          { name: 'Ingenta Connect', url: 'https://www.ingentaconnect.com', domain: 'ingentaconnect.com', badge: 'ic', bg: '#e0f2fe', fg: '#0369a1', fs: '8px' },
+          { name: 'Taylor & Francis', url: 'https://www.tandfonline.com', domain: 'tandfonline.com', badge: 'TF', bg: '#10497E', fg: '#ffffff', fs: '7px' },
+          { name: 'World Scientific', url: 'https://www.worldscientific.com', domain: 'worldscientific.com', badge: 'WS', bg: '#4338ca', fg: '#ffffff', fs: '7px' },
+          { name: 'PWC (Papers With Code)', url: 'https://paperswithcode.com', domain: 'paperswithcode.com', badge: 'PW', bg: '#21cbce', fg: '#0f172a', fs: '7px' },
+          { name: 'Springer Nature', url: 'https://link.springer.com', domain: 'link.springer.com', badge: 'SN', bg: '#004B87', fg: '#ffffff', fs: '7px' },
+          { name: 'Wiley Online Library', url: 'https://onlinelibrary.wiley.com', domain: 'onlinelibrary.wiley.com', badge: 'W', bg: '#111827', fg: '#ffffff' }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 文本高亮辅助函数
+    // ==========================================
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function highlightText(text, query) {
+      if (!query) return text;
+      const regex = new RegExp(`(${escapeRegExp(query)})`, 'gi');
+      return text.replace(regex, '<mark class="search-highlight">$1</mark>');
+    }
+
+    // ==========================================
+    // 渲染函数
+    // ==========================================
+    function renderPage(query = '') {
+      const q = currentEngine === 'local' ? query.trim().toLowerCase() : '';
+      const featuredSection = document.getElementById('featuredSection');
+      const featuredGrid = document.getElementById('featuredGrid');
+      const categoriesGrid = document.getElementById('categoriesGrid');
+      const noResults = document.getElementById('noResults');
+      const clearBtn = document.getElementById('clearSearchBtn');
+
+      clearBtn.classList.toggle('hidden', query.trim().length === 0);
+
+      // 1. 过滤并渲染推荐站点
+      const matchedFeatured = featuredSites.filter(site =>
+        !q || site.name.toLowerCase().includes(q) || site.domain.toLowerCase().includes(q)
+      );
+
+      if (matchedFeatured.length > 0) {
+        featuredSection.classList.remove('hidden');
+        featuredGrid.innerHTML = matchedFeatured.map(site => `
+          <a
+            href="${site.url}"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="${site.name} (${site.domain})"
+            class="card-hover flex flex-col items-center justify-center py-3 px-1.5 sm:py-3.5 sm:px-2 bg-white border border-[#e5e7eb] rounded-lg"
+          >
+            <div class="w-8 h-8 sm:w-9 sm:h-9 mb-1.5 sm:mb-2 flex items-center justify-center">
+              ${brandIcons[site.icon] || ''}
             </div>
-            <div class="divider"></div>
-            <input type="text" name="url" id="url-input" class="search-input" placeholder="请输入搜索内容" required>
-            <button type="submit" id="download-button" class="search-button">
-                <svg t="1733833401392" class="icon" viewBox="0 0 1078 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="4643" width="20" height="20"><path d="M1076.253822 930.204391l-267.433762-224.024224a444.172597 444.172597 0 1 0-77.517033 85.268735l272.084785 232.551098z m-628.663134-155.034065A329.447388 329.447388 0 1 1 777.038077 445.722937 329.447388 329.447388 0 0 1 447.590688 775.170326z" p-id="4644" fill="#111111"></path></svg>
-            </button>
-        </div>
-        </form>
+            <span class="text-[11px] sm:text-xs font-medium text-[#374151] truncate max-w-full">${highlightText(site.name, q)}</span>
+          </a>
+        `).join('');
+      } else {
+        featuredSection.classList.add('hidden');
+      }
 
-        <div class="navigation">
-            <span class="nav-item active" onclick="showContent('recommend')">常用工具</span>
-            <span class="nav-item" onclick="showContent('scholar')">学术导航</span>
-            <span class="nav-item" onclick="showContent('aitool')">AI工具</span>
-        </div>
+      // 2. 过滤并渲染分类卡片
+      let totalCategoryMatches = 0;
+      const categoryHtml = categories.map(cat => {
+        const matchedItems = cat.items.filter(item =>
+          !q ||
+          item.name.toLowerCase().includes(q) ||
+          (item.subtitle && item.subtitle.toLowerCase().includes(q)) ||
+          item.domain.toLowerCase().includes(q) ||
+          cat.title.toLowerCase().includes(q)
+        );
 
-        <div id="recommend" class="content active">
-            <a class="content-item" href="https://quickso.cn" target="_blank">
-                <img src="https://quickso.cn/favicon.ico" alt="快点搜">
-                <div>
-                    <strong>快点搜</strong>
-                    <p>搜索，快一点！</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://tool.browser.qq.com/" target="_blank">
-                <img src="https://m4.publicimg.browser.qq.com/publicimg/nav/qbtool/qbtool-latest.png" alt="帮小忙">
-                <div>
-                    <strong>帮小忙</strong>
-                    <p>腾讯QQ浏览器在线工具箱</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://www.shenyandayi.com/" target="_blank">
-                <img src="https://www.shenyandayi.com/favicon.ico" alt="深言达意">
-                <div>
-                    <strong>深言达意</strong>
-                    <p>根据描述找到贴切的词句</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://open.163.com/" target="_blank">
-                <img src="https://gw.alicdn.com/imgextra/i1/O1CN01LapE3a1ogqCLc04Sv_!!6000000005255-0-tps-256-256.jpg" alt="网易公开课">
-                <div>
-                    <strong>网易公开课</strong>
-                    <p>国内外名校网课在线学习网站</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://www.deepl.com/zh/translator" target="_blank">
-                <img src="https://static.deepl.com/img/favicon/tile_144.png" alt="DeepL翻译">
-                <div>
-                    <strong>DeepL翻译</strong>
-                    <p>全世界最准确的翻译</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://www.grammarly.com/" target="_blank">
-                <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/6c/67/26/6c67261b-ff3f-b283-32fe-624318a75c04/AppIcon-Green-0-0-1x_U007epad-0-1-85-220.png/180x180bb.png" alt="Grammarly">
-                <div>
-                    <strong>Grammarly入口</strong>
-                    <p>在线处理语法纠正和校对</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://www.deepl.com/zh/translator" target="_blank">
-                <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/6b/ca/5d/6bca5d7f-0f98-3bc3-f158-4b4b321086e7/AppIcon-0-0-1x_U007epad-0-1-85-220.png/180x180bb.png" alt="DeepL翻译">
-                <div>
-                    <strong>DeepL翻译</strong>
-                    <p>准确的文本和文档在线翻译网站</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://www.designkit.com/editor/" target="_blank">
-                <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/67/d9/cb/67d9cbec-fe93-fd87-4d67-5a1686007ba0/AppIcon-0-0-1x_U007ephone-0-85-220.png/180x180bb.png" alt="美图设计室">
-                <div>
-                    <strong>美图设计室</strong>
-                    <p>简洁易用的在线设计工具</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://web.baimiaoapp.com/" target="_blank">
-                <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/97/21/ef/9721ef0b-616b-37e2-b00f-979eefe4864e/AppIcon-0-1x_U007emarketing-0-7-0-0-85-220-0.png/180x180bb.png" alt="白描网页版">
-                <div>
-                    <strong>白描网页版</strong>
-                    <p>文字提取，公式表格PDF识别</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://app.diagrams.net/" target="_blank">
-                <img src="https://app.diagrams.net/images/apple-touch-icon.png" alt="Draw.io">
-                <div>
-                    <strong>Draw.io工具</strong>
-                    <p>一款免费开源的在线绘图工具</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://www.crxsoso.com/" target="_blank">
-                <img src="https://www.crxsoso.com/apple-touch-icon.png" alt="Crx搜搜">
-                <div>
-                    <strong>Crx搜搜</strong>
-                    <p>谷歌Chrome应用商店扩展下载</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://cn.overleaf.com/" target="_blank">
-                <img src="https://cn.overleaf.com/apple-touch-icon.png" alt="overleaf">
-                <div>
-                    <strong>Overleaf</strong>
-                    <p>一个简洁的在线LaTeX编辑器</p>
-                </div>
-            </a>
-        </div>
+        if (matchedItems.length === 0) return '';
+        totalCategoryMatches += matchedItems.length;
 
-        <div id="scholar" class="content">
-            <a class="content-item" href="https://pubscholar.cn/" target="_blank">
-                <img src="https://pubscholar.cn/static/favicon-wfn3fg.ico" alt="PubScholar学术平台">
-                <div>
-                    <strong>PubScholar</strong>
-                    <p>国家公益性学术资源服务平台</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://www.cnki.net/" target="_blank">
-                <img src="https://gw.alicdn.com/imgextra/i4/O1CN01kDirc11HeCbCsDxAM_!!6000000000782-2-tps-144-144.png" alt="中国知网">
-                <div>
-                    <strong>中国知网</strong>
-                    <p>学术文献资源服务平台</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://www.wanfangdata.com.cn/" target="_blank">
-                <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/f6/d2/81/f6d281c2-725b-7521-5f4b-5b0543e89c3c/AppIcon-0-0-1x_U007emarketing-0-7-0-0-sRGB-85-220.png/180x180bb.png" alt="万方数据">
-                <div>
-                    <strong>万方数据</strong>
-                    <p>科研学习全流程支持服务平台</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://qikan.cqvip.com/" target="_blank">
-                <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/3a/90/84/3a908406-2f44-3e82-6362-036081a3d4f6/AppIcon-1x_U007emarketing-0-5-0-0-sRGB-85-220-0.png/180x180bb.png" alt="维普期刊">
-                <div>
-                    <strong>维普期刊</strong>
-                    <p>中文期刊服务平台</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://sci-hub.st/" target="_blank">
-                <img src="./image/scihub.webp" alt="Sci-hub">
-                <div>
-                    <strong>Sci-hub</strong>
-                    <p>免费学术论文在线数据库</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://www.webofscience.com/wos/" target="_blank">
-                <img src="https://clarivate.com/wp-content/themes/clarivate/src/favicon/apple-icon-76x76.png" alt="Web of Science">
-                <div>
-                    <strong>Web of Science</strong>
-                    <p>全球引文数据库</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://arxiv.org/" target="_blank">
-                <img src="https://arxiv.org/static/browse/0.3.4/images/icons/apple-touch-icon.png" alt="arxiv">
-                <div>
-                    <strong>Arxiv</strong>
-                    <p>论文预印本数据库</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://ieeexplore.ieee.org/Xplore/home.jsp" target="_blank">
-                <img src="https://www.ieee.org/etc/designs/ieee-org/favicon-96x96.png" alt="IEEE Xplore">
-                <div>
-                    <strong>IEEE Xplore</strong>
-                    <p>电子电气计算机领域学术资源库</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank">
-                <img src="https://cdn.ncbi.nlm.nih.gov/coreutils/nwds/img/favicons/favicon.png" alt="PubMed">
-                <div>
-                    <strong>PubMed</strong>
-                    <p>生物医学文献检索网站</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://www.ncpssd.cn/" target="_blank">
-                <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/62/de/00/62de00e9-8f7d-fa1d-93e2-9a0522c82f64/AppIcon-0-0-1x_U007emarketing-0-6-0-0-sRGB-85-220.png/180x180bb.png" alt="国家哲学社会科学文献中心">
-                <div>
-                    <strong>国家哲学社会科学</strong>
-                    <p>国家哲学社会科学文献中心</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://www.researchgate.net/" target="_blank">
-                <img src="https://www.researchgate.net/favicon-96x96.png" alt="ResearchGate">
-                <div>
-                    <strong>ResearchGate</strong>
-                    <p>科研社交网络服务网站</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://www.soopat.com/" target="_blank">
-                <img src="https://www.soopat.com/favicon.ico" alt="SooPat">
-                <div>
-                    <strong>SooPat</strong>
-                    <p>专利查询，专利搜索引擎</p>
-                </div>
-            </a>
-        </div>
+        const spanClass = cat.fullWidth ? 'md:col-span-2' : '';
+        const gridCols = cat.fullWidth ? 'grid-cols-2 md:grid-cols-4' : 'grid-cols-2 sm:grid-cols-3';
 
-        <div id="aitool" class="content">
-            <a class="content-item" href="https://kimi.moonshot.cn/" target="_blank">
-                <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f3/61/7e/f3617eb3-0b18-bb46-d085-340043ef1532/AppIcon-0-0-1x_U007epad-0-0-sRGB-85-220.png/180x180bb.png" alt="Kimi">
-                <div>
-                    <strong>Kimi</strong>
-                    <p>全能AI智能助手</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://yiyan.baidu.com/" target="_blank">
-                <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8b/4f/a5/8b4fa548-6ed2-4c99-2507-20bdeed05220/AppIcon-0-1x_U007epad-0-1-0-0-sRGB-85-220-0.png/180x180bb.png" alt="文心一言">
-                <div>
-                    <strong>文心一言</strong>
-                    <p>百度旗下新搜索智能助手</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://www.doubao.com/chat/" target="_blank">
-                <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d9/66/6b/d9666bde-3d07-d9a2-8b70-108b77e991e3/AppIcon-0-1x_U007epad-0-7-0-85-220-0.png/180x180bb.png" alt="豆包">
-                <div>
-                    <strong>豆包</strong>
-                    <p>字节跳动旗下AI助手</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://klingai.kuaishou.com/" target="_blank">
-                <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/14/39/78/1439782e-cbc9-0ee5-b108-d6b72b66d4f4/AppIconKlingapp-0-0-1x_U007emarketing-0-10-0-0-85-220.png/180x180bb.png" alt="可灵AI">
-                <div>
-                    <strong>可灵AI</strong>
-                    <p>AI图片视频生成创意社区</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://www.qiyuai.net/" target="_blank">
-                <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/5d/75/6f/5d756f7b-e7ba-ca10-e839-9ceb04a61081/AppIcon-0-0-1x_U007ephone-0-0-0-85-220.png/180x180bb.png" alt="奇域AI">
-                <div>
-                    <strong>奇域AI绘画</strong>
-                    <p>探索新中式美学的AI绘画社区</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://chat.deepseek.com/" target="_blank">
-                <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8e/a0/5f/8ea05f59-71d1-e2fd-a81c-f6848f539a7d/AppIcon-0-0-1x_U007ephone-0-11-0-85-220.png/180x180bb.png" alt="DeepSeek">
-                <div>
-                    <strong>DeepSeek</strong>
-                    <p>搜索写作阅读解题翻译工具</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://jimeng.jianying.com/" target="_blank">
-                <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/cd/45/ba/cd45ba4f-5f39-3963-0b71-89deb84a7452/AppIcon-0-0-1x_U007ephone-0-85-220.png/180x180bb.png" alt="即梦AI">
-                <div>
-                    <strong>即梦AI</strong>
-                    <p>图片视频生成社区</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://metaso.cn/" target="_blank">
-                <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/be/08/64/be0864ac-ab72-5a2f-360c-663a4b8c3c1f/AppIcon-0-0-1x_U007epad-0-0-85-220.png/180x180bb.png" alt="秘塔AI搜索">
-                <div>
-                    <strong>秘塔AI搜索</strong>
-                    <p>AI搜索引擎</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://chatglm.cn/main/guest?lang=zh" target="_blank">
-                <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/99/bf/33/99bf335b-66ac-35b1-0fe8-3d2bcc9232de/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/180x180bb.png" alt="智谱清言">
-                <div>
-                    <strong>智谱清言</strong>
-                    <p>基于ChatGLM中英双语大模型</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://www.whee.com" target="_blank">
-                <img src="https://www.whee.com/aigc/wx.cover.png" alt="WHEE">
-                <div>
-                    <strong>WHEE</strong>
-                    <p>一站式AI视觉创作服务</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://www.aippt.cn/" target="_blank">
-                <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a6/93/a8/a693a8c1-f347-8f9c-71c5-b3e5bff8a442/AppIcon-0-0-1x_U007ephone-0-11-0-85-220.png/180x180bb.png" alt="AiPPT">
-                <div>
-                    <strong>AiPPT</strong>
-                    <p>一键生成PPT</p>
-                </div>
-            </a>
-            <a class="content-item" href="https://chatexcel.com/" target="_blank">
-                <img src="https://chatexcel.com/logo.svg" alt="ChatExcel">
-                <div>
-                    <strong>ChatExcel</strong>
-                    <p>AI Excel处理和数据分析</p>
-                </div>
-            </a>
-        </div>
-</div>
+        return `
+          <section class="p-3.5 sm:p-5 bg-white border border-[#e5e7eb] rounded-lg flex flex-col ${spanClass}">
+            <h3 class="text-[13px] font-semibold text-[#1f2937] pb-2 sm:pb-2.5 mb-2.5 sm:mb-3 border-b border-[#f3f4f6]">
+              ${highlightText(cat.title, q)}
+            </h3>
+            <div class="grid ${gridCols} gap-x-1.5 gap-y-1.5 sm:gap-x-2.5 sm:gap-y-2">
+              ${matchedItems.map(item => `
+                <a
+                  href="${item.url}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="${item.name}${item.subtitle ? ' - ' + item.subtitle : ''} (${item.domain})"
+                  class="item-hover flex items-center gap-1.5 sm:gap-2 px-1.5 sm:px-2 py-2 sm:py-1.5 rounded bg-[#f9fafb]/70 border border-transparent hover:border-[#e5e7eb] min-w-0 min-h-[40px] sm:min-h-0"
+                >
+                  ${renderIcon(item, item.subtitle ? 'w-5 h-5' : 'w-4 h-4')}
+                  <div class="min-w-0 flex-1">
+                    <div class="item-name text-xs text-[#374151]">${highlightText(item.name, q)}</div>
+                    ${item.subtitle ? `<div class="text-[10px] sm:text-[11px] text-[#6b7280] truncate leading-tight mt-0.5">${highlightText(item.subtitle, q)}</div>` : ''}
+                  </div>
+                </a>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
 
-<!-- <div id="content-tips">
-<div class="markdown-content">
-<p>在学术研究的世界里，信息的获取是至关重要的。Google Scholar（谷歌学术）作为一个强大的学术搜索引擎，为全球的学者、研究人员和学生提供了一个便捷的途径来访问各种学术文献、论文、书籍和报告。</p>
-<p>谷歌学术网站索引了包括论文、书籍、摘要和文章在内的多种类型的学术文献。自2004年推出以来，谷歌学术已经成为全球知名的学术资源库，为研究人员提供了一个便捷的途径来查找和引用学术资料。</p>
-<h3>功能与特点</h3>
+      categoriesGrid.innerHTML = categoryHtml;
 
-<h4>1. 强大的搜索能力</h4>
+      // 3. 显示/隐藏无结果提示
+      const hasAnyResult = matchedFeatured.length > 0 || totalCategoryMatches > 0;
+      noResults.classList.toggle('hidden', hasAnyResult);
+    }
 
-<p>谷歌学术的搜索算法能够理解用户的查询意图，提供最相关的学术文献。无论是通过关键词、作者名、文章标题还是DOI（数字对象标识符），用户都能快速定位到所需的资料。</p>
+    // ==========================================
+    // 事件绑定与工具函数
+    // ==========================================
+    const searchForm = document.getElementById('searchForm');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const engineTabs = document.getElementById('engineTabs');
 
-<h4>2. 跨领域的覆盖</h4>
+    // 切换搜索引擎
+    engineTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-engine]');
+      if (!btn) return;
+      const engineKey = btn.dataset.engine;
+      if (!searchEngines[engineKey]) return;
 
-<p>谷歌学术覆盖了几乎所有的学术领域，从自然科学到社会科学，从工程学到艺术学，无所不包。这种跨学科的覆盖使得研究人员能够跨越学科界限，发现新的研究视角和灵感。</p>
+      currentEngine = engineKey;
+      engineTabs.querySelectorAll('.engine-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.engine === engineKey);
+      });
+      searchInput.placeholder = searchEngines[engineKey].placeholder;
+      renderPage(searchInput.value);
+      searchInput.focus();
+    });
 
-<h4>3. 引用和引用链分析</h4>
+    // 实时输入处理
+    searchInput.addEventListener('input', (e) => {
+      renderPage(e.target.value);
+    });
 
-<p>谷歌学术提供了引用计数功能，用户可以查看某篇文献被引用的次数，以及引用该文献的其他文献。这不仅有助于评估文献的影响力，还能帮助用户追踪研究领域的最新进展。</p>
+    // 表单提交：外部引擎跳转新标签页
+    searchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = searchInput.value.trim();
+      if (currentEngine === 'local') {
+        renderPage(val);
+        return;
+      }
+      if (!val) {
+        showToast('请输入搜索关键词');
+        searchInput.focus();
+        return;
+      }
+      const targetUrl = searchEngines[currentEngine].url + encodeURIComponent(val);
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    });
 
-<h4>4. 版本控制和文献获取</h4>
+    clearSearchBtn.addEventListener('click', resetSearch);
 
-<p>谷歌学术能够识别同一文献的不同版本，包括预印本、发表版本和最终版本。此外，它还提供了文献获取的链接，包括开放获取资源和通过图书馆订阅获取的资源。</p>
+    function resetSearch() {
+      searchInput.value = '';
+      renderPage('');
+      searchInput.focus();
+    }
 
-<h4>5. 个性化体验</h4>
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2200);
+    }
 
-<p>用户可以创建个人资料，保存搜索结果和文献，甚至可以跟踪特定作者或期刊的最新发表。这种个性化设置使得谷歌学术成为研究人员日常工作中不可或缺的工具。</p>
-
-<h3>使用技巧</h3>
-
-<h4>1. 高级搜索</h4>
-
-<p>谷歌学术提供了高级搜索选项，允许用户根据日期、语言、作者、出版物等条件进行精确搜索。</p>
-
-<h4>2. 引用管理</h4>
-<p>谷歌学术与多种引用管理工具兼容，如EndNote、Zotero和Mendeley，用户可以直接从谷歌学术导入文献信息到这些工具中。</p>
-
-<h4>3. 学术快照</h4>
-<p>谷歌学术的学术快照功能可以让用户快速预览文献的摘要、引用和版本信息，而无需离开搜索结果页面。</p>
-
-<h4>4. 警报功能</h4>
-<p>用户可以设置警报，当有新的文献引用了用户关注的文献或者用户关注的作者发表了新文章时，谷歌学术会发送通知。</p>
-
-</div>
-</div>   -->
-
-<footer>
-<span><a href="/" target="_blank">快点学术</a> © 2025 sc.quickso.cn</span>
-</footer>
-
-<script>
-// 下拉选择器节点对象数组
-const nodes = [
-  { value: "https://sc.panda985.com/scholar?q=", text: "谷歌学术1" },
-  { value: "https://scholar.lanfanshu.cn/scholar?q=", text: "谷歌学术2" },
-  { value: "https://xs.gupiaoq.com/scholar?q=", text: "谷歌学术3" },
-  { value: "https://xueshu.baidu.com/s?wd=", text: "百度学术" },
-  { value: "https://cn.bing.com/academic/search?q=", text: "必应学术" },
-  { value: "https://kns.cnki.net/kns/search?dbcode=SCDB&kw=", text: "知网搜索"},
-  // 添加更多节点
-];
-
-// 初始化下拉选择器
-const initializeNodeSelector = () => {
-  const nodeSelector = document.getElementById('nodeSelector');
-  nodeSelector.innerHTML = '';
-  nodes.forEach(mirror => {
-      const option = document.createElement('option');
-      option.value = mirror.value;
-      option.textContent = mirror.text;
-      nodeSelector.appendChild(option);
-  });
-};
-
-// 提交表单时的事件处理函数
-document.addEventListener('DOMContentLoaded', function() {
-  initializeNodeSelector();
-  document.getElementById('url-form').addEventListener('submit', function(e) {
-    e.preventDefault();
-    const url = document.getElementById("url-input").value;
-    let channelSelect = document.querySelector("#nodeSelector").value;
-        const fullUrl = channelSelect + url;
-        window.open(fullUrl);
-
-  });
-});
-
-        function showContent(contentId) {
-            // 移除所有导航项的活动状态
-            const navItems = document.querySelectorAll(".nav-item");
-            navItems.forEach(item => item.classList.remove("active"));
-
-            // 隐藏所有内容
-            const contents = document.querySelectorAll(".content");
-            contents.forEach(content => content.classList.remove("active"));
-
-            // 显示选定内容并激活相关导航项
-            document.getElementById(contentId).classList.add("active");
-            document.querySelector(`.nav-item[onclick="showContent('${contentId}')"]`).classList.add("active");
-        }
-</script>
-
+    // 初始化渲染
+    renderPage();
+  </script>
 </body>
 </html>
